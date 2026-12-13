@@ -1,0 +1,12 @@
+[
+  {"pregunta": "¿Cuánto cuesta el torrezno de Soria?", "debe_incluir": ["5,50"]},
+  {"pregunta": "¿Qué montaditos tenéis?", "debe_incluir": ["Chistorra", "Calamares"]},
+  {"pregunta": "¿Cuál es el montadito más barato?", "debe_incluir": ["Vegetal", "Nutella"]},
+  {"pregunta": "¿Cuál es el vino más caro?", "debe_incluir": ["36"]},
+  {"pregunta": "¿Cuántas hamburguesas hay?", "debe_incluir": ["6"]},
+  {"pregunta": "¿Tenéis paella?", "debe_incluir": ["Mixta", "Mariscos"]},
+  {"pregunta": "¿Cuánto cuesta una croqueta?", "debe_incluir": ["2,00", "unidad"]},
+  {"pregunta": "¿El torrezno lleva gluten?", "debe_incluir": ["personal"]},
+  {"pregunta": "¿Qué carnes tenéis por menos de 23 euros?", "debe_incluir": ["Entrecot", "Chuletillas", "Rabo"]},
+  {"pregunta": "¿Tenéis pizza?", "debe_incluir": ["no"]}
+]

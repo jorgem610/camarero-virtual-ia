@@ -16,16 +16,17 @@ def obtener_esquema():
 
 def ejecutar_consulta(sql):
     consulta = sql.strip().rstrip(";")
-
     if not consulta.lower().startswith("select"):
         return "Error: solo se permiten consultas SELECT."
-
     with engine.connect() as conn:
         resultado = conn.execute(text(consulta))
         filas = resultado.fetchmany(50)
         columnas = list(resultado.keys())
-
-    return [dict(zip(columnas, fila)) for fila in filas]
+    datos = [dict(zip(columnas, fila)) for fila in filas]
+    for fila in datos:
+        if isinstance(fila.get("precio"), (int, float)):
+            fila["precio_texto"] = f"{fila['precio']:.2f} €".replace(".", ",")
+    return datos
 
 def obtener_categorias():                                         
     filas = ejecutar_consulta("SELECT DISTINCT categoria FROM platos")

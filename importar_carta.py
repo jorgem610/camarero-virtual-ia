@@ -1,9 +1,14 @@
-from pydantic import BaseModel
-from pathlib import Path
-from google.genai import types
-from chat import client
-from config import MODEL_GEMINI
 import json
+from pathlib import Path
+from pydantic import BaseModel
+from google import genai
+from google.genai import types
+from config import GEMINI_API_KEY, MODEL_GEMINI
+
+client = genai.Client(                                   
+    api_key=GEMINI_API_KEY,
+    http_options=types.HttpOptions(api_version="v1beta"),
+)
 
 class Plato(BaseModel):
     categoria: str
@@ -28,7 +33,12 @@ Extrae TODOS los platos y bebidas de estas fotos de la carta de un bar o restaur
 - "precio" es un número (ejemplo: 5.50). No pongas el símbolo de moneda.
 - "por_unidad" es true si el precio es por unidad (ud., uds., unidad).
 - "descripcion": los ingredientes o la guarnición que vengan escritos. Vacía si no hay.
-- "alergenos": según los iconos o símbolos y la leyenda de la carta, si la hay. Si no estás seguro, déjalo vacío.
+- "alergenos": muchas cartas indican los alérgenos con iconos pequeños junto a cada plato.
+  1. Primero busca la LEYENDA de la carta, que dice qué alérgeno es cada icono o color.
+     La leyenda puede aparecer solo en UNA de las fotos: úsala para TODAS las fotos.
+  2. Después, mira los iconos que hay al lado de cada plato y tradúcelos con esa leyenda.
+  3. Escribe los alérgenos en minúsculas: "gluten", "lácteos", "huevos"...
+  4. Si un plato no tiene iconos, o no lo ves claro, déjalo vacío. Es mejor vacío que mal.
 - Copia los nombres tal cual aparecen. No inventes nada.
 </reglas>
 """
