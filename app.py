@@ -16,8 +16,16 @@ if "pantalla" not in st.session_state:
 def pintar(msg):
     with st.chat_message(msg["rol"], avatar=msg["avatar"]):
         st.markdown(msg["texto"])
-        for f in msg.get("fotos", []):
-            st.image(f["imagen_url"], caption=f"{f['nombre']} · {f['precio_texto']}", width=300)
+
+        fotos = msg.get("fotos", [])
+        for i in range(0, len(fotos), 3):
+            columnas = st.columns(3)
+            for col, f in zip(columnas, fotos[i:i + 3]):
+                with col:
+                    if f.get("imagen_url"):
+                        st.image(f["imagen_url"], width="stretch")
+                    st.markdown(f"**{f['nombre']}**")
+                    st.caption(f.get("precio_texto", ""))
 
         pasos = msg.get("pasos", [])
         if pasos:

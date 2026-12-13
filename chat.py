@@ -61,7 +61,7 @@ def chat_con_tools(messages, system=None, temperature=0.3):
             if isinstance(resultado, list):
                 for fila in resultado:
                     nombres = [f["nombre"] for f in fotos]
-                    if fila.get("imagen_url") and fila.get("nombre") not in nombres:
+                    if fila.get("nombre") and fila.get("nombre") not in nombres:
                         fotos.append(fila)
 
             messages.append({

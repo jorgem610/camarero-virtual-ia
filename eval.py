@@ -9,7 +9,8 @@ def evaluar_pregunta(caso):
     add_user_message(messages, caso["pregunta"])
     respuesta, fotos = chat_con_tools(messages, system=SYSTEM)
 
-    respuesta_min = respuesta.lower()
+    tarjetas = " ".join(f"{f['nombre']} {f.get('precio_texto', '')}" for f in fotos)
+    respuesta_min = (respuesta + " " + tarjetas).lower()
     encontrados = [p for p in caso["debe_incluir"] if p.lower() in respuesta_min]
     nota = len(encontrados) / len(caso["debe_incluir"]) * 10
 
