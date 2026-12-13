@@ -31,10 +31,9 @@ def chat(messages, system=None, temperature=0.3):
 
 def chat_con_tools(messages, system=None, temperature=0.3):
     fotos = []
-
+    pasos = []
     while True:
         mensajes = [{"role": "system", "content": system}] + messages if system else messages
-
         response = client.chat.completions.create(
             model=MODEL_CHAT,
             messages=mensajes,
@@ -42,23 +41,22 @@ def chat_con_tools(messages, system=None, temperature=0.3):
             tools=TOOLS_CONFIG,
         )
         mensaje = response.choices[0].message
-
-        # 📓 apuntar lo que dice el modelo
         asistente = {"role": "assistant", "content": mensaje.content or ""}
         if mensaje.tool_calls:
             asistente["tool_calls"] = [tc.model_dump() for tc in mensaje.tool_calls]
         messages.append(asistente)
 
-        # ¿ya no pide tools? → responde
         if not mensaje.tool_calls:
-            return mensaje.content, fotos
+            return mensaje.content, fotos, pasos
 
-        # si pide tools → ejecutarlas
         for tool_call in mensaje.tool_calls:
             args = json.loads(tool_call.function.arguments)
-        
             resultado = run_tool(tool_call.function.name, args)
-         
+
+            pasos.append({
+                "sql": args.get("sql"),
+                "filas": len(resultado) if isinstance(resultado, list) else resultado,
+            })
 
             if isinstance(resultado, list):
                 for fila in resultado:
@@ -66,7 +64,6 @@ def chat_con_tools(messages, system=None, temperature=0.3):
                     if fila.get("imagen_url") and fila.get("nombre") not in nombres:
                         fotos.append(fila)
 
-            # 📓 apuntar el resultado
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,

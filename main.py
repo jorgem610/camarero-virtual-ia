@@ -54,7 +54,7 @@ def main():
 
         else:
             add_user_message(messages, texto)
-            respuesta, fotos = chat_con_tools(messages, system=SYSTEM)
+            respuesta, fotos, pasos = chat_con_tools(messages, system=SYSTEM)
             print(f"🍺: {respuesta}\n")
 
 
