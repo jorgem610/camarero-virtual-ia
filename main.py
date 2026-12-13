@@ -1,9 +1,10 @@
 from chat import add_user_message, chat_con_tools
-from db import obtener_esquema, obtener_categorias        
+from db import obtener_esquema, obtener_categorias
 from router import clasificar
+from config import NOMBRE_BAR
 
 SYSTEM = f"""
-Eres el camarero virtual de El Capote, un bar de Soria. Ayudas a los clientes con la carta.
+Eres el camarero virtual de {NOMBRE_BAR}. Ayudas a los clientes con la carta.
 
 <esquema>
 {obtener_esquema()}
@@ -28,14 +29,16 @@ Eres el camarero virtual de El Capote, un bar de Soria. Ayudas a los clientes co
 - En los SELECT de platos, incluye siempre las columnas nombre, precio e imagen_url.
 - Si preguntan por el más barato o el más caro, ten en cuenta los empates: muestra todos los que tengan ese precio. Ejemplo: WHERE precio = (SELECT MIN(precio) FROM platos WHERE LOWER(categoria) LIKE '%montadito%')
 - Para mostrar precios usa SIEMPRE el campo precio_texto tal cual, sin cambiarlo.
-- La app ya muestra cada plato en una tarjeta con su nombre y precio. NO hagas listas ni tablas de platos en tu respuesta. Escribe solo una frase corta y los avisos importantes (por unidad, pan, terraza, alérgenos).
+- La app ya muestra cada plato en una tarjeta con su nombre, precio y foto. NO nombres los platos en tu respuesta, ni en listas, ni en tablas, ni en frases. Escribe solo una frase corta y los avisos importantes (por unidad, pan, terraza, alérgenos).
+  Ejemplo MAL: "Tenemos varios montaditos como el torrezno, el de jamón y aceite..."
+  Ejemplo BIEN: "¡Claro! Aquí tienes nuestros montaditos. Todos se sirven por unidad."
 </reglas>
 """
 
 
 def main():
     messages = []
-    print("🍺 Camarero virtual de El Capote (escribe 'salir' para terminar)\n")
+    print("🍺 Camarero virtual (escribe 'salir' para terminar)\n")
 
     while True:
         texto = input("Tú: ")
@@ -45,13 +48,12 @@ def main():
             continue
 
         tipo = clasificar(texto)
-       
 
         if tipo == "saludo":
-            print("🍺: ¡Hola! Soy el camarero virtual de El Capote. ¿Qué te apetece? Pregúntame por la carta. 😊\n")
+            print("🍺: ¡Hola! Soy el camarero virtual. ¿Qué te apetece? Pregúntame por la carta. 😊\n")
 
         elif tipo == "fuera_de_tema":
-            print("🍺: ¡Lo siento! Solo puedo ayudarte con la carta de El Capote. 🍺\n")
+            print("🍺: ¡Lo siento! Solo puedo ayudarte con la carta. 🍺\n")
 
         else:
             add_user_message(messages, texto)

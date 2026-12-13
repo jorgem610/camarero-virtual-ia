@@ -3,14 +3,14 @@ from chat import add_user_message, chat_con_tools
 from router import clasificar
 from main import SYSTEM
 
-st.set_page_config(page_title="El Capote", page_icon="🍺")
-st.title("🍺 Camarero virtual de El Capote")
+st.set_page_config(page_title="Camarero virtual", page_icon="🍺")
+st.title("🍺 Camarero virtual")
 st.caption("Pregúntame por la carta: platos, bebidas y precios.")
 
 if "messages" not in st.session_state:
-    st.session_state.messages = []      
+    st.session_state.messages = []
 if "pantalla" not in st.session_state:
-    st.session_state.pantalla = []      
+    st.session_state.pantalla = []
 
 
 def pintar(msg):
@@ -35,35 +35,29 @@ def pintar(msg):
                     st.caption(f"Resultados: {p['filas']}")
 
 
-# 1. Pintar todos los mensajes anteriores
 for msg in st.session_state.pantalla:
     pintar(msg)
 
-
-# 2. La caja para escribir
 pregunta = st.chat_input("Escribe tu pregunta...")
 
 if pregunta:
-    # Enseñar la pregunta del cliente
     msg_user = {"rol": "user", "avatar": "🙂", "texto": pregunta}
     st.session_state.pantalla.append(msg_user)
     pintar(msg_user)
 
-    # Pensar la respuesta
     with st.spinner("Mirando la carta..."):
         tipo = clasificar(pregunta)
         fotos = []
         pasos = []
 
         if tipo == "saludo":
-            respuesta = "¡Hola! Soy el camarero virtual de El Capote. ¿Qué te apetece? 😊"
+            respuesta = "¡Hola! Soy el camarero virtual. ¿Qué te apetece? 😊"
         elif tipo == "fuera_de_tema":
-            respuesta = "¡Lo siento! Solo puedo ayudarte con la carta de El Capote. 🍺"
+            respuesta = "¡Lo siento! Solo puedo ayudarte con la carta. 🍺"
         else:
             add_user_message(st.session_state.messages, pregunta)
-            respuesta, fotos, pasos = chat_con_tools(st.session_state.messages, system=SYSTEM)   
+            respuesta, fotos, pasos = chat_con_tools(st.session_state.messages, system=SYSTEM)
 
-    # Enseñar la respuesta (con fotos)
     msg_bot = {"rol": "assistant", "avatar": "🍺", "texto": respuesta, "fotos": fotos, "pasos": pasos}
     st.session_state.pantalla.append(msg_bot)
     pintar(msg_bot)
