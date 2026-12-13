@@ -56,9 +56,9 @@ def chat_con_tools(messages, system=None, temperature=0.3):
         # si pide tools → ejecutarlas
         for tool_call in mensaje.tool_calls:
             args = json.loads(tool_call.function.arguments)
-            print(f"   🔧 {args.get('sql')}")
+        
             resultado = run_tool(tool_call.function.name, args)
-            print(f"   📦 {resultado}")
+         
 
             if isinstance(resultado, list):
                 for fila in resultado:

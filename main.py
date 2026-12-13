@@ -1,5 +1,5 @@
 from chat import add_user_message, chat_con_tools
-from db import obtener_esquema, obtener_categorias        # 👈 nuevo import
+from db import obtener_esquema, obtener_categorias        
 from router import clasificar
 
 SYSTEM = f"""
@@ -44,7 +44,7 @@ def main():
             continue
 
         tipo = clasificar(texto)
-        print(f"   🚦 {tipo}")
+       
 
         if tipo == "saludo":
             print("🍺: ¡Hola! Soy el camarero virtual de El Capote. ¿Qué te apetece? Pregúntame por la carta. 😊\n")
