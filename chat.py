@@ -1,100 +1,74 @@
-from google import genai
-from google.genai import types
-from config import GEMINI_API_KEY, MODEL
+import json
+from openai import OpenAI
+from config import GROQ_API_KEY, MODEL_CHAT
 from tools import TOOLS_CONFIG, run_tool
 
-client = genai.Client(
-    api_key=GEMINI_API_KEY,
-    http_options=types.HttpOptions(api_version="v1beta"),
+client = OpenAI(
+    base_url="https://api.groq.com/openai/v1",
+    api_key=GROQ_API_KEY,
 )
 
-def add_user_message(messages, text):
-    messages.append({"role": "user", "parts": [{"text":text}]})
 
-def add_assitant_message(messages, text):
-    messages.append({"role":"model", "parts": [{"text":text}]})
+def add_user_message(messages, text):
+    messages.append({"role": "user", "content": text})
+
+
+def add_assistant_message(messages, text):
+    messages.append({"role": "assistant", "content": text})
+
 
 def chat(messages, system=None, temperature=0.3):
-    config = types.GenerateContentConfig(
-        system_instruction=system,
+    if system:
+        messages = [{"role": "system", "content": system}] + messages
+
+    response = client.chat.completions.create(
+        model=MODEL_CHAT,
+        messages=messages,
         temperature=temperature,
     )
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=messages,
-        config=config,
-    )
-    return response.text
+    return response.choices[0].message.content
+
 
 def chat_con_tools(messages, system=None, temperature=0.3):
-    config = types.GenerateContentConfig(
-        system_instruction=system,
-        temperature=temperature,
-        tools=[TOOLS_CONFIG],
-    )
-    fotos = []                                         
+    fotos = []
 
     while True:
-        response = client.models.generate_content(
-            model=MODEL, contents=messages, config=config,
+        mensajes = [{"role": "system", "content": system}] + messages if system else messages
+
+        response = client.chat.completions.create(
+            model=MODEL_CHAT,
+            messages=mensajes,
+            temperature=temperature,
+            tools=TOOLS_CONFIG,
         )
-        messages.append(response.candidates[0].content)
+        mensaje = response.choices[0].message
 
-        if not response.function_calls:
-            return response.text, fotos                
+        # 📓 apuntar lo que dice el modelo
+        asistente = {"role": "assistant", "content": mensaje.content or ""}
+        if mensaje.tool_calls:
+            asistente["tool_calls"] = [tc.model_dump() for tc in mensaje.tool_calls]
+        messages.append(asistente)
 
-        for llamada in response.function_calls:
-            print(f"   🔧 {llamada.args.get('sql')}") 
-            resultado = run_tool(llamada)
-            print(f"   📦 {resultado}") 
-            if isinstance(resultado, list):            
+        # ¿ya no pide tools? → responde
+        if not mensaje.tool_calls:
+            return mensaje.content, fotos
+
+        # si pide tools → ejecutarlas
+        for tool_call in mensaje.tool_calls:
+            args = json.loads(tool_call.function.arguments)
+            print(f"   🔧 {args.get('sql')}")
+            resultado = run_tool(tool_call.function.name, args)
+            print(f"   📦 {resultado}")
+
+            if isinstance(resultado, list):
                 for fila in resultado:
-                    if fila.get("imagen_url") and fila not in fotos:
+                    nombres = [f["nombre"] for f in fotos]
+                    if fila.get("imagen_url") and fila.get("nombre") not in nombres:
                         fotos.append(fila)
-            messages.append(types.Content(
-                role="user",
-                parts=[types.Part.from_function_response(
-                    name=llamada.name, response={"result": resultado},
-                )],
-            ))
 
-
-def chat_con_tools_stream(messages, system=None, temperature=0.3):
-    config = types.GenerateContentConfig(
-        system_instruction=system,
-        temperature=temperature,
-        tools=[TOOLS_CONFIG],
-    )
-
-    while True:
-        partes = []
-        llamadas = []
-
-        for chunk in client.models.generate_content_stream(
-            model=MODEL, contents=messages, config=config,
-        ):
-            if not chunk.candidates or not chunk.candidates[0].content:
-                continue
-            for parte in chunk.candidates[0].content.parts or []:
-                partes.append(parte)
-                if parte.function_call:
-                    llamadas.append(parte.function_call)
-                elif parte.text:
-                    print(parte.text, end="", flush=True)
-
-        messages.append(types.Content(role="model", parts=partes))
-
-        if not llamadas:
-            print("\n")
-            return
-
-        for llamada in llamadas:
-            print(f"   🔧 {llamada.args.get('sql')}")
-            resultado = run_tool(llamada)
-            messages.append(types.Content(
-                role="user",
-                parts=[types.Part.from_function_response(
-                    name=llamada.name,
-                    response={"result": resultado},
-                )],
-            ))
+            # 📓 apuntar el resultado
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": json.dumps(resultado, ensure_ascii=False, default=str),
+            })

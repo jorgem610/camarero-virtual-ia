@@ -26,3 +26,7 @@ def ejecutar_consulta(sql):
         columnas = list(resultado.keys())
 
     return [dict(zip(columnas, fila)) for fila in filas]
+
+def obtener_categorias():                                         
+    filas = ejecutar_consulta("SELECT DISTINCT categoria FROM platos")
+    return ", ".join(f["categoria"] for f in filas)

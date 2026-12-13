@@ -23,8 +23,9 @@ consultar_carta_schema = {
 }
 
 
-# 2. El paquete de tools (DESPUÉS del schema)
-TOOLS_CONFIG = types.Tool(function_declarations=[consultar_carta_schema])
+TOOLS_CONFIG = [
+    {"type": "function", "function": consultar_carta_schema},
+]
 
 
 # 3. La agenda nombre → función
@@ -33,11 +34,10 @@ tools_disponibles = {
 }
 
 
-# 4. Ejecutar la tool que pida el LLM
-def run_tool(llamada):
-    funcion = tools_disponibles[llamada.name]
+def run_tool(nombre, args):
+    funcion = tools_disponibles[nombre]
     try:
-        resultado = funcion(**llamada.args)
+        resultado = funcion(**args)
     except Exception as e:
         resultado = f"Error: {e}"
     return resultado

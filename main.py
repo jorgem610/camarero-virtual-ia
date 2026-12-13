@@ -1,5 +1,5 @@
-from chat import add_user_message, chat_con_tools_stream
-from db import obtener_esquema
+from chat import add_user_message, chat_con_tools
+from db import obtener_esquema, obtener_categorias        # 👈 nuevo import
 from router import clasificar
 
 SYSTEM = f"""
@@ -9,17 +9,24 @@ Eres el camarero virtual de El Capote, un bar de Soria. Ayudas a los clientes co
 {obtener_esquema()}
 </esquema>
 
+<categorias>
+{obtener_categorias()}
+</categorias>
+
 <reglas>
 - Para cualquier pregunta sobre platos, bebidas, precios o alérgenos, usa SIEMPRE la tool consultar_carta. Nunca inventes datos.
-- Para buscar por nombre, usa LIKE sin distinguir mayúsculas. Ejemplo: WHERE LOWER(nombre) LIKE '%torrezno%'
+- Si preguntan por un tipo de plato (montaditos, carnes, vinos...), busca por la columna categoria. Ejemplo: WHERE LOWER(categoria) LIKE '%montadito%'
+- Si preguntan por un plato concreto, busca por nombre. Ejemplo: WHERE LOWER(nombre) LIKE '%torrezno%'
+- Si una búsqueda no devuelve nada, prueba en otras columnas (categoria, nombre, descripcion) antes de decir que no hay.
 - Si hace falta contar o sumar, hazlo en SQL (COUNT, SUM, AVG).
 - Responde en español, corto y amable. Si el precio es por unidad, dilo.
-- Si preguntan por comida, recuerda que la ración de pan son 0,60 € por persona.
+- Si preguntan por raciones, carnes o platos para comer en mesa, recuerda que la ración de pan son 0,60 € por persona (no en montaditos, bocadillos ni hamburguesas).
 - Si preguntan por bebidas, recuerda que en terraza tienen un 20% de incremento.
 - Los precios llevan el IVA incluido.
 - Alérgenos: da solo lo que diga la carta y recomienda siempre confirmarlo con el personal.
 - Si preguntan algo que no es de la carta, di amablemente que solo puedes ayudar con la carta.
 - En los SELECT de platos, incluye siempre las columnas nombre, precio e imagen_url.
+- Si preguntan por el más barato o el más caro, ten en cuenta los empates: muestra todos los que tengan ese precio. Ejemplo: WHERE precio = (SELECT MIN(precio) FROM platos WHERE LOWER(categoria) LIKE '%montadito%')
 </reglas>
 """
 
@@ -46,8 +53,8 @@ def main():
 
         else:
             add_user_message(messages, texto)
-            print("🍺: ", end="")
-            chat_con_tools_stream(messages, system=SYSTEM)
+            respuesta, fotos = chat_con_tools(messages, system=SYSTEM)
+            print(f"🍺: {respuesta}\n")
 
 
 if __name__ == "__main__":

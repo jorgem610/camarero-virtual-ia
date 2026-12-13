@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from pathlib import Path
 from google.genai import types
 from chat import client
-from config import MODEL
+from config import MODEL_GEMINI
 import json
 
 class Plato(BaseModel):
@@ -42,7 +42,7 @@ def leer_carta(carpeta="carta"):
 
     print("Leyendo la carta")
     response = client.models.generate_content(
-        model = MODEL,
+        model = MODEL_GEMINI,
         contents=[*archivos, PROMPT],
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
