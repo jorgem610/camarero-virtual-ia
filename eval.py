@@ -5,9 +5,9 @@ from main import SYSTEM
 
 
 def evaluar_pregunta(caso):
-    messages = []                                      
+    messages = []
     add_user_message(messages, caso["pregunta"])
-    respuesta, fotos = chat_con_tools(messages, system=SYSTEM)
+    respuesta, fotos, pasos = chat_con_tools(messages, system=SYSTEM)
 
     tarjetas = " ".join(f"{f['nombre']} {f.get('precio_texto', '')}" for f in fotos)
     respuesta_min = (respuesta + " " + tarjetas).lower()

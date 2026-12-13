@@ -32,6 +32,7 @@ def chat(messages, system=None, temperature=0.3):
 def chat_con_tools(messages, system=None, temperature=0.3):
     fotos = []
     pasos = []
+    primera_vuelta = True
     while True:
         mensajes = [{"role": "system", "content": system}] + messages if system else messages
         response = client.chat.completions.create(
@@ -39,7 +40,10 @@ def chat_con_tools(messages, system=None, temperature=0.3):
             messages=mensajes,
             temperature=temperature,
             tools=TOOLS_CONFIG,
+            tool_choice="required" if primera_vuelta else "auto",
         )
+        primera_vuelta = False
+
         mensaje = response.choices[0].message
         asistente = {"role": "assistant", "content": mensaje.content or ""}
         if mensaje.tool_calls:
