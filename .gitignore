@@ -4,4 +4,5 @@ __pycache__/
 *.db
 carta/
 carta.json
-imagenes/
+imagenes/*
+!imagenes/torrezno.webp

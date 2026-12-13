@@ -1,27 +1,22 @@
-import sqlite3
+from sqlalchemy import MetaData, Table, Column, Integer, Text, Float, Boolean
+from db import engine
 
-conn = sqlite3.connect("capote.db")
-cur = conn.cursor()
+metadata = MetaData()
 
-cur.executescript("""
-DROP TABLE IF EXISTS pedidos;
-DROP TABLE IF EXISTS productos;
-DROP TABLE IF EXISTS clientes;
-DROP TABLE IF EXISTS platos;
+platos = Table(
+    "platos", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("categoria", Text),
+    Column("subcategoria", Text),
+    Column("nombre", Text, nullable=False),
+    Column("descripcion", Text),
+    Column("precio", Float),
+    Column("por_unidad", Boolean),
+    Column("alergenos", Text),
+    Column("imagen_url", Text),
+)
 
-CREATE TABLE platos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    categoria TEXT,
-    subcategoria TEXT,
-    nombre TEXT NOT NULL,
-    descripcion TEXT,
-    precio REAL,
-    por_unidad INTEGER,
-    alergenos TEXT,
-    imagen_url TEXT
-);
-""")
-
-conn.commit()
-conn.close()
-print("✅ Tabla 'platos' creada (vacía)")
+if __name__ == "__main__":
+    metadata.drop_all(engine)
+    metadata.create_all(engine)
+    print("✅ Tabla platos creada")
