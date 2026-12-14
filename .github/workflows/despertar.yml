@@ -1,0 +1,44 @@
+name: Despertar app
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Playwright
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Abrir la app y despertarla
+        run: |
+          python - <<'EOF'
+          import re
+          from playwright.sync_api import sync_playwright
+
+          URL = "https://carta-ia-demo.streamlit.app"
+
+          with sync_playwright() as p:
+              navegador = p.chromium.launch()
+              pagina = navegador.new_page()
+              pagina.goto(URL, wait_until="domcontentloaded")
+              pagina.wait_for_timeout(10000)
+
+              boton = pagina.get_by_role("button", name=re.compile("get this app back up", re.I))
+              if boton.count() > 0:
+                  print("La app estaba dormida. Despertándola...")
+                  boton.click()
+                  pagina.wait_for_timeout(60000)
+              else:
+                  print("La app ya estaba despierta.")
+
+              navegador.close()
+          EOF
