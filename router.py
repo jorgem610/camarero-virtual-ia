@@ -1,4 +1,6 @@
+import logging
 from typing import Literal
+from openai import APIError
 from pydantic import BaseModel, ValidationError
 from chat import client
 from config import MODEL_CHAT
@@ -24,13 +26,14 @@ Responde SOLO con un JSON así: {{"tipo": "carta"}}
 
 
 def clasificar(mensaje):
-    response = client.chat.completions.create(
-        model=MODEL_CHAT,
-        messages=[{"role": "user", "content": PROMPT_ROUTER.format(mensaje=mensaje)}],
-        temperature=0,
-        response_format={"type": "json_object"},
-    )
     try:
+        response = client.chat.completions.create(
+            model=MODEL_CHAT,
+            messages=[{"role": "user", "content": PROMPT_ROUTER.format(mensaje=mensaje)}],
+            temperature=0,
+            response_format={"type": "json_object"},
+        )
         return Clasificacion.model_validate_json(response.choices[0].message.content).tipo
-    except ValidationError:
+    except (APIError, ValidationError) as e:
+        logging.warning("Error al clasificar, se trata como carta: %s", e)
         return "carta"      
