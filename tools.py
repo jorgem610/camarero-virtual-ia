@@ -15,7 +15,7 @@ consultar_carta_schema = {
         "properties": {
             "sql": {
                 "type": "string",
-                "description": "Consulta SQL SELECT válida para SQLite, usando las tablas y columnas del esquema.",
+                "description": "Consulta SQL SELECT compatible con PostgreSQL y SQLite, usando las tablas y columnas del esquema.",
             }
         },
         "required": ["sql"],
