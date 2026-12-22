@@ -1,7 +1,13 @@
 import json
+import re
 from statistics import mean
 from chat import add_user_message, chat_con_tools
 from main import SYSTEM
+
+
+def contiene(texto, palabra):
+    # Palabra completa: "no" no debe contar dentro de "provolone"
+    return re.search(rf"(?<!\w){re.escape(palabra.lower())}(?!\w)", texto.lower()) is not None
 
 
 def evaluar_pregunta(caso):
@@ -10,8 +16,8 @@ def evaluar_pregunta(caso):
     respuesta, fotos, pasos = chat_con_tools(messages, system=SYSTEM)
 
     tarjetas = " ".join(f"{f['nombre']} {f.get('precio_texto', '')}" for f in fotos)
-    respuesta_min = (respuesta + " " + tarjetas).lower()
-    encontrados = [p for p in caso["debe_incluir"] if p.lower() in respuesta_min]
+    texto = respuesta + " " + tarjetas
+    encontrados = [p for p in caso["debe_incluir"] if contiene(texto, p)]
     nota = len(encontrados) / len(caso["debe_incluir"]) * 10
 
     return {
